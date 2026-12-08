@@ -1,7 +1,11 @@
 # Java build output
 /build/
 /target/
+/backend/target/
 *.class
+.env
+.env.*
+!.env.example
 
 # IDE settings
 .idea/

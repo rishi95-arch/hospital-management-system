@@ -13,11 +13,11 @@ This file tracks actual work completed in the Hospital Management Web Applicatio
 ## Pending
 
 - [x] Day 6 — Create the initial MySQL schema and fictional sample data scripts; static checks passed. MySQL execution remains unverified because a local MySQL client/server is not available.
-- [ ] Day 7 — Add Java model classes and explain the OOP concepts used.
-- [ ] Day 8 — Connect the Java application to MySQL with JDBC.
-- [ ] Days 9–10 — Implement patient, doctor, and appointment operations.
-- [ ] Day 11 — Validate forms and fix bugs.
-- [ ] Day 12 — Finish documentation and review the project.
+- [x] Day 7 — Add Java models and OOP, DAO classes, Servlet APIs, session authentication, and a runtime adapter for the existing frontend. Local tests passed with H2; the real MySQL service is not connected/verified.
+- [ ] Day 8 — Configure a real MySQL-compatible database and verify JDBC/health endpoint against it.
+- [x] Days 9–10 implementation — Add patient, doctor, appointment and dashboard API operations; H2 DAO integration tests pass. Real MySQL end-to-end workflow is pending.
+- [ ] Day 11 — Verify with real MySQL/Tomcat, run browser workflow and mobile checks, and fix remaining issues.
+- [x] Day 12 preparation — Add deployment and viva guidance. Final live backend deployment and review remain pending.
 
 ## Day 1 setup notes
 
@@ -60,6 +60,17 @@ This file tracks actual work completed in the Hospital Management Web Applicatio
 - No Servlet, JDBC, or MySQL code was added; records are still demonstration data.
 
 Roadmap items may be adjusted to match actual progress and course requirements. Do not mark pending work complete before it is implemented and checked.
+
+## Full-stack implementation update — 2026-12-08
+
+- Started from the existing clean `main` commit `df5e50e` and created the development branch `codex/full-stack-project`.
+- An unrelated pre-existing untracked file `java/max_element.java` was present and has been left untouched.
+- Added a Java 17 Maven WAR project in `backend/`: Patient, Doctor, Appointment and Admin models; environment-based JDBC connection; password hashing; DAOs; Servlet APIs for authentication, CRUD, dashboard and health; secure session handling; and a runtime adapter that serves the original frontend without editing its files.
+- The current patient UI collects age while the SQL schema stores date of birth. The runtime adapter derives an approximate date from the age value; add a real date-of-birth field before treating patient demographics as accurate.
+- Updated the appointment-slot unique rule so only Scheduled visits reserve a slot; added a one-time migration for databases created from the previous Day 6 schema. H2 tests verify cancelled slots can be reused. The migration itself has not been run against MySQL/TiDB.
+- Tests actually run: `mvn -f backend/pom.xml test` passed 8 tests (4 model/password and 4 DAO tests) using H2 in MySQL compatibility mode. This does not verify MySQL/TiDB behavior.
+- Pending: a real database account/service, schema import, MySQL JDBC health-check, Tomcat/Docker runtime smoke test, browser end-to-end test, and cloud deployment. The current GitHub Pages site remains the static frontend.
+- Added local deployment, free-tier limitation, and viva notes. No cloud account was created; no deployment, commit, or push was performed.
 
 ## Day 6 notes
 

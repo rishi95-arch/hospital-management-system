@@ -58,9 +58,10 @@ CREATE TABLE IF NOT EXISTS appointments (
   appointment_time TIME NOT NULL,
   reason VARCHAR(255) NULL,
   status ENUM('Scheduled', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Scheduled',
+  booking_slot TINYINT GENERATED ALWAYS AS (CASE WHEN status = 'Scheduled' THEN 1 ELSE NULL END) VIRTUAL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (appointment_id),
-  UNIQUE KEY uq_appointments_doctor_slot (doctor_id, appointment_date, appointment_time),
+  UNIQUE KEY uq_appointments_doctor_slot (doctor_id, appointment_date, appointment_time, booking_slot),
   KEY idx_appointments_patient_date (patient_id, appointment_date),
   CONSTRAINT fk_appointments_patient
     FOREIGN KEY (patient_id) REFERENCES patients (patient_id)
