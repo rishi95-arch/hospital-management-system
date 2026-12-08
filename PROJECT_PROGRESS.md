@@ -9,23 +9,32 @@ This file tracks actual work completed in the Hospital Management Web Applicatio
 - [x] Day 3 — Admin login and dashboard UI previews, including basic browser-side interactions.
 - [x] Day 4 — Patient management UI preview with add, search, and remove interactions using temporary sample data.
 - [x] Day 5 — Doctor directory and appointment scheduling UI previews with basic browser-side interactions.
+- [x] Days 6–7 — SQL schema, Java models, DAOs, Servlet APIs, session authentication code, and a runtime adapter; Maven tests passed with H2.
+- [x] Days 9–10 implementation — Patient, doctor, appointment, and dashboard API operations are present; live authenticated CRUD is not yet verified.
+- [x] Day 12 preparation — README, deployment guidance, progress notes, and viva notes are present.
+- [x] Deployment setup — Existing Render service is live on `codex/full-stack-project`; TiDB contains the four project tables.
 
 ## Pending
 
-- [x] Day 6 — Create the initial MySQL schema and fictional sample data scripts; static checks passed. MySQL execution remains unverified because a local MySQL client/server is not available.
-- [x] Day 7 — Add Java models and OOP, DAO classes, Servlet APIs, session authentication, and a runtime adapter for the existing frontend. Local tests passed with H2; the real MySQL service is not connected/verified.
-- [ ] Day 8 — Configure a real MySQL-compatible database and verify JDBC/health endpoint against it.
-- [x] Days 9–10 implementation — Add patient, doctor, appointment and dashboard API operations; H2 DAO integration tests pass. Real MySQL end-to-end workflow is pending.
-- [ ] Day 11 — Verify with real MySQL/Tomcat, run browser workflow and mobile checks, and fix remaining issues.
-- [x] Day 12 preparation — Add deployment and viva guidance. Final live backend deployment and review remain pending.
+- [ ] Day 8 — Finish the Render-to-TiDB JDBC connection. The live health endpoint currently returns HTTP 503.
+- [ ] Day 11 — Complete authenticated browser tests against TiDB after the health check succeeds.
+
+## Live deployment check — 2026-12-09
+
+- Render reports the service Live on commit `2576bd9` from `codex/full-stack-project`.
+- The six frontend pages and their referenced local CSS/JavaScript files returned HTTP 200.
+- TiDB SQL Editor confirmed all four tables exist. A read-only row-count query returned zero for each table.
+- `/api/health` returned HTTP 503 (`database: not connected`). The login session endpoint and protected patient, doctor, and appointment endpoints returned HTTP 401 without a signed-in session.
+- Admin login, database-backed CRUD, persistence, and browser console errors remain unverified. Do not tell an examiner those features are working until these checks pass.
+- The GitHub Pages site returned HTTP 200. The `main` branch remained at `df5e50e`; no deployment settings or main-branch files were changed.
 
 ## Day 1 setup notes
 
 - Java and Git are installed.
 - Apache Tomcat and the MySQL command-line client were not found in PATH during the setup check.
-- Current branch: `main`.
+- Starting branch at the time of Day 1: `main`.
 - GitHub remote: `https://github.com/rishi95-arch/hospital-management-system.git`.
-- The full application is not complete. The Day 2 static homepage opens directly in a browser; backend/server/database features remain pending.
+- Day 1 was project planning only. The later sections record work added after that day.
 
 ## Day 2 notes
 

@@ -4,11 +4,12 @@ This guide describes how to run the separate Java/Tomcat application. It does no
 
 ## Current verified state
 
-- Java 17 source compatibility and the Maven WAR build are used.
-- The existing SQL file remains the source of truth for table columns.
-- Java DAO integration tests use an in-memory H2 database in MySQL compatibility mode. This is helpful for repeatable tests, but it is not a real MySQL/TiDB server test.
-- No production database, administrator, Docker service, Render service, or cloud account has been created by this project work.
-- The current GitHub Pages deployment remains the static frontend. It does not run Java Servlets or JDBC.
+- Render serves the Java application from `codex/full-stack-project` at commit `2576bd9`.
+- The six frontend pages and their local CSS/JavaScript files returned HTTP 200.
+- TiDB contains `admin_users`, `patients`, `doctors`, and `appointments`. A read-only check found zero rows in each table.
+- `/api/health` returned HTTP 503 with `database: not connected`. Admin login and database-backed record changes are not verified as working.
+- The original GitHub Pages site remains a separate static frontend; it does not run Java Servlets or JDBC.
+- Maven tests use H2 in MySQL compatibility mode. They do not replace testing against the live TiDB database.
 
 ## Software needed for local use
 
@@ -61,20 +62,18 @@ Then run it after setting private environment variables in your local shell or a
 
 The browser adapter makes same-origin requests and admin routes require a session. Patient birth date is estimated from the existing age-only form because the database schema stores `date_of_birth`; the existing public frontend itself has not been rewritten.
 
-## Free hosting notes checked 8 December 2026
+## Existing deployment
 
-These providers and quotas can change. Recheck the linked official pages immediately before creating services. No service or billing account was activated as part of this work.
-
-- Render currently labels free web services as suitable for hobby/testing use and says they spin down after 15 minutes without traffic, with cold starts around one minute. The free filesystem is ephemeral. Usage includes monthly limits; if outbound bandwidth is exhausted, Render says it can bill supplementary usage or suspend services when no payment method is present. Do not attach a payment method or select a paid compute plan. See [Render free instance limits](https://render.com/docs/free).
-- TiDB Cloud Starter currently lists free monthly allowances, but says usage beyond the allowance is charged. The official pricing page lists organization-wide allowance plus MySQL-compatible instance-specific limits. TiDB requires TLS on public Starter endpoints; the current JDBC default verifies the server identity. Do not proceed unless the account can enforce a zero-spend cap without payment details; never enable billing for this project. See [TiDB Cloud pricing](https://www.pingcap.com/pricing/) and [TiDB TLS connection notes](https://docs.pingcap.com/tidbcloud/secure-connections-to-serverless-clusters/).
-- Render notes that unusually high outbound traffic, including traffic to an external database, may lead to a free service being suspended. Keep database usage small and check the latest limits before choosing this architecture. See [Render free instance limits](https://render.com/docs/free).
-- Render Free Postgres is not appropriate for this MySQL JDBC project and currently expires after 30 days, according to Render's documentation.
-
-**Deployment was not performed.** This workspace has no Docker, Tomcat, or MySQL executable, and it has no Render/TiDB account credentials. Manual account creation, resource provisioning, secrets entry, and deployment approval are still required. Do not paste passwords or access tokens into chat or source files.
+- Render service: `carepoint-hospital-system` (Free plan).
+- Render branch: `codex/full-stack-project`.
+- Public application: <https://carepoint-hospital-system-1had.onrender.com>.
+- TiDB Cloud stores the project schema. The Render application currently cannot connect to it; `/api/health` returns HTTP 503.
+- Environment variable names are configured in Render. Keep their values private and do not commit them.
+- GitHub Pages remains the public static frontend: <https://rishi95-arch.github.io/hospital-management-system/>.
 
 ## Verify a deployment
 
-1. Open `/api/health`; it should return HTTP 200 and `{"status":"ok","database":"connected"}`.
+1. Open `/api/health`; a connected database returns HTTP 200 and `{"status":"ok","database":"connected"}`. Current verified result: HTTP 503.
 2. Open `/frontend/index.html`, then the login page.
 3. Sign in with the privately configured admin account; management routes should redirect to login before authentication.
 4. Add and edit a fictional patient and doctor; refresh and confirm values persist.

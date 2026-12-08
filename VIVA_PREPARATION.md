@@ -4,7 +4,7 @@
 
 This is a browser-based hospital administration project. It keeps patient, doctor, and appointment records organized. The existing CarePoint HTML/CSS/JavaScript screens form the frontend. In the full-stack Java package, a Servlet receives browser requests, Java model objects represent the records, DAO classes run SQL using JDBC, and MySQL stores the information. Apache Tomcat runs the Java web application.
 
-The current GitHub Pages website is still a static frontend preview. The Java backend source now exists on a separate local development branch, but it has not yet been deployed or connected to a real MySQL server. The DAO and model tests use H2 in MySQL mode; explain this limitation honestly.
+The existing GitHub Pages website is the static frontend. A Java application is also deployed on Render from the `codex/full-stack-project` branch. The current live check found that the app cannot connect to TiDB: `/api/health` returns HTTP 503. The four database tables exist, but each is empty. The Java unit and DAO tests use H2 in MySQL mode; this does not prove that the live TiDB connection works.
 
 ## Key ideas
 
@@ -26,7 +26,7 @@ The current GitHub Pages website is still a static frontend preview. The Java ba
 16. **Appointment booking:** The server checks the submitted IDs, date and time, then saves the appointment. The database's unique doctor/date/time rule rejects duplicate slots.
 17. **Saving patient records:** The Servlet validates the patient, the DAO uses a PreparedStatement, and MySQL stores the record after a successful insert.
 18. **Deployment:** Tomcat runs the packaged WAR. The database is a separate service; environment variables provide connection settings and secrets.
-19. **Current limitations:** The existing Pages site is not the deployed Java app. A real MySQL/TiDB connection, cloud setup, hosted workflow, and full browser end-to-end test are not verified yet. The current patient form asks for age, while the database stores date of birth, so the adapter estimates a date from age.
+19. **Current limitations:** The backend is deployed, but its TiDB connection is failing. Admin login and database-backed workflows have not been verified. The patient form asks for age, while the database stores date of birth, so the adapter estimates a date from age.
 20. **Future improvements:** Add proper patient date-of-birth fields, password reset/change, stronger admin management, audit logs, backups, role permissions, and production-grade monitoring.
 
 ## 18 simple viva questions
@@ -48,8 +48,8 @@ The current GitHub Pages website is still a static frontend preview. The Java ba
 15. **What happens when a doctor slot is already booked?** — The database rejects the duplicate and the API reports a conflict.
 16. **Why deactivate a doctor instead of deleting?** — Old appointments still need to refer to that doctor.
 17. **What does the health endpoint check?** — It tries to open a JDBC connection and reports whether the database responds.
-18. **Is the Java app already live?** — No. The existing public GitHub Pages frontend is live; backend and real database hosting still need setup and verification.
+18. **Is the Java app already live?** — The Java app is deployed on Render, but it is not fully working because its database health check returns HTTP 503.
 
 ## Honest demo wording
 
-“I have preserved the CarePoint frontend and built Java Servlet/JDBC backend code with models, DAO operations, session login, and API endpoints. I tested model validation, password hashing, and the DAO SQL flows using H2 in MySQL compatibility mode. The Java service has not yet been connected to a hosted MySQL service or deployed, so the existing public Pages website remains a frontend demo. I will not claim that cloud persistence has been verified.”
+“I have preserved the CarePoint frontend and built Java Servlet/JDBC backend code with models, DAO operations, login, and record APIs. The Render service is deployed, and the TiDB schema has the four project tables. The live health check currently fails with HTTP 503, and all four tables have zero rows. I tested the Java model and DAO code with H2, but I have not verified live login or cloud record persistence.”
