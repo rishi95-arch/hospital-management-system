@@ -14,9 +14,27 @@ if (passwordField && passwordToggle) {
 }
 
 if (loginForm && loginStatus) {
-  loginForm.addEventListener('submit', (event) => {
+  window.CarePoint.request('/auth/session').then(() => {
+    window.location.replace('dashboard.html');
+  }).catch(() => {});
+
+  loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    loginStatus.textContent = 'The form is only a UI preview. Real admin authentication will be added in a later project stage.';
-    loginStatus.classList.add('status-notice');
+    loginStatus.textContent = 'Checking your account…';
+    loginStatus.classList.remove('status-notice', 'is-error');
+    const button = loginForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await window.CarePoint.send('/auth/login', 'POST', {
+        username: document.querySelector('#username').value,
+        password: passwordField.value,
+      });
+      window.location.assign('dashboard.html');
+    } catch (error) {
+      loginStatus.textContent = error.message;
+      loginStatus.classList.add('is-error');
+    } finally {
+      button.disabled = false;
+    }
   });
 }

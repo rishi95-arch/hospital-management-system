@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f8f7">
-    <meta name="description" content="Appointment management interface preview for the CarePoint Hospital student project.">
+    <meta name="description" content="CarePoint Hospital appointment management.">
     <title>Appointments | CarePoint Hospital</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/appointments.css">
+    <script src="js/api.js" defer></script>
     <script src="js/dashboard.js" defer></script>
     <script src="js/appointments.js" defer></script>
   </head>
@@ -28,7 +29,7 @@
           <a class="sidebar-link sidebar-link-active" href="appointments.html" aria-current="page"><span class="sidebar-icon" aria-hidden="true">▦</span> Appointments</a>
         </nav>
         <div class="sidebar-bottom">
-          <div class="sidebar-project-note"><span class="note-dot"></span><p>UI preview<br><strong>Session-only sample data</strong></p></div>
+          <div class="sidebar-project-note"><span class="note-dot"></span><p>Workspace<br><strong>Live records</strong></p></div>
           <a class="sidebar-home-link" href="index.html">← Public homepage</a>
           <a class="sidebar-logout" href="login.html"><span aria-hidden="true">↪</span> Back to login</a>
         </div>
@@ -39,22 +40,22 @@
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="dashboard-sidebar" aria-label="Open dashboard navigation"><span></span><span></span><span></span></button>
           <div class="topbar-context"><span class="topbar-dot"></span><span>Admin workspace</span></div>
           <a class="topbar-public-link" href="index.html">View public site <span aria-hidden="true">↗</span></a>
-          <div class="admin-avatar" aria-label="Demo administrator">A</div>
+          <div class="admin-avatar" id="admin-avatar" aria-label="Administrator">A</div>
         </header>
         <main class="dashboard-main appointments-main" id="appointments-main">
           <div class="dashboard-heading-row">
             <div>
               <p class="eyebrow"><span></span> VISITS &amp; SCHEDULE</p>
               <h1>Appointments</h1>
-              <p class="dashboard-welcome">Schedule a visit in this interface preview.</p>
+              <p class="dashboard-welcome">Book and manage patient visits.</p>
             </div>
             <div class="dashboard-date"><span class="date-label">TODAY</span><strong id="dashboard-date">Date preview</strong></div>
           </div>
-          <div class="demo-banner" role="note"><span aria-hidden="true">i</span><p><strong>Frontend demo:</strong> appointment options and records are fictional. New entries only stay in this page and are not saved to MySQL.</p></div>
+          <div class="demo-banner" id="appointment-page-message" role="status" aria-live="polite" hidden></div>
           <section class="appointment-form-panel" aria-labelledby="new-appointment-title">
             <div class="appointment-panel-heading">
               <div><p class="eyebrow"><span></span> NEW VISIT</p><h2 id="new-appointment-title">Book an appointment</h2></div>
-              <span class="sample-pill">UI PREVIEW</span>
+              <span class="sample-pill">NEW VISIT</span>
             </div>
             <form id="appointment-form" class="appointment-form">
               <label class="appointment-field" for="appointment-patient">Patient <span aria-hidden="true">*</span>
@@ -79,16 +80,19 @@
               <label class="appointment-search-label" for="appointment-search">Find an appointment
                 <input id="appointment-search" type="search" placeholder="Search patient or doctor">
               </label>
+              <label class="appointment-search-label" for="appointment-status-filter">Filter status
+                <select id="appointment-status-filter"><option value="">All statuses</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+              </label>
             </div>
             <div class="table-scroll">
               <table class="appointment-table schedule-table">
-                <thead><tr><th scope="col">PATIENT</th><th scope="col">DOCTOR</th><th scope="col">DATE</th><th scope="col">TIME</th><th scope="col">STATUS</th></tr></thead>
+                <thead><tr><th scope="col">PATIENT</th><th scope="col">DOCTOR</th><th scope="col">DATE</th><th scope="col">TIME</th><th scope="col">STATUS</th><th scope="col">ACTIONS</th></tr></thead>
                 <tbody id="appointment-table-body"></tbody>
               </table>
             </div>
-            <p class="table-footnote" id="appointment-empty-state">Names and visits are fictional examples for the interface preview.</p>
+            <p class="table-footnote" id="appointment-empty-state">No appointments found.</p>
           </section>
-          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Appointments preview only — no patient records are stored.</span></footer>
+          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Changes are saved in the connected database.</span></footer>
         </main>
       </div>
     </div>

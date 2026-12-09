@@ -1,80 +1,58 @@
-# Hospital Management Web Application
+# CarePoint Hospital Management System
 
-A medium-level, browser-based BCA semester project for managing basic hospital records.
+CarePoint is a browser-based hospital administration project for a BCA college submission. It provides an administrator with pages to manage patient, doctor, and appointment records.
 
-## Confirmed technology stack
+## Technology
 
 - Frontend: HTML, CSS, JavaScript
-- Backend: Java Servlets and JSP
-- Database: MySQL through JDBC
-- Local server: Apache Tomcat
-- Version control: Git and GitHub
+- Backend: Node.js 24 and TypeScript Netlify Functions
+- Database: TiDB Cloud through the MySQL protocol
+- Deployment: Netlify
+- Source control: Git and GitHub
 
-## Planned modules
+This Netlify branch keeps the earlier GitHub Pages frontend and database SQL as a design starting point. The Java/Tomcat implementation from the separate development branch is not used here; the TypeScript Netlify Functions are the active backend for this branch.
 
-- Public hospital home page
-- Basic admin login and dashboard
-- Patient records (add, view, edit, delete)
-- Doctor records
-- Appointments (patient, doctor, date, time, status)
-
-The project is being built incrementally. The public homepage, admin login, dashboard, patient management, doctor directory, and appointment screens are currently frontend previews. Patient records can be added, searched, and removed; appointments can be scheduled and searched. These changes stay in the open page and are not saved. Authentication, database, and backend features are still planned.
-
-## Development roadmap
-
-1. Day 1 — Project setup and planning
-2. Day 2 — Hospital home page
-3. Day 3 — Login and dashboard interface (UI preview complete)
-4. Day 4 — Patient management interface (UI preview complete)
-5. Day 5 — Doctor and appointment interfaces (UI previews complete)
-6. Day 6 — MySQL schema and sample data
-7. Day 7 — Java model classes and OOP
-8. Day 8 — JDBC connection
-9. Days 9–10 — Patient, doctor, and appointment operations
-10. Day 11 — Validation and bug fixes
-11. Day 12 — Documentation and final review
-
-The roadmap can change to match actual progress and course requirements. No unfinished feature should be represented as complete.
-
-## Project layout
+## Project folders
 
 ```text
-frontend/
-  index.html           # Public hospital homepage (Day 2)
-  login.html           # Admin login UI preview (Day 3)
-  dashboard.html       # Admin dashboard UI preview (Day 3)
-  patients.html        # Patient management UI preview (Day 4)
-  doctors.html         # Searchable doctor directory UI preview (Day 5)
-  appointments.html    # Appointment scheduling UI preview (Day 5)
-  css/style.css        # Homepage styles and responsive layout
-  css/forms.css        # Login form styles
-  css/dashboard.css    # Login and dashboard layout styles
-  css/patients.css     # Patient management form and table styles
-  css/doctors.css      # Doctor directory styles
-  css/appointments.css # Appointment form and schedule styles
-  js/main.js           # Mobile navigation and footer year
-  js/login.js          # Password visibility and preview message
-  js/dashboard.js      # Mobile sidebar and current date
-  js/patients.js       # Temporary sample record add, search, and remove interactions
-  js/doctors.js        # Search the sample doctor directory
-  js/appointments.js   # Temporary appointment booking, search, and slot check
-backend/
-  src/main/java/       # Java source (Servlets, models, DAO)
-database/              # SQL schema and sample data
-README.md
-.gitignore
+frontend/                 Website pages, styles, and browser JavaScript
+netlify/functions/        API function and database/authentication helpers
+database/                 Database schemas and sample SQL
+tests/                    Small automated input and error-safety checks
+netlify.toml              Netlify build, routing, and function settings
+package.json              Node dependencies and build/test commands
+NETLIFY_SETUP.md          Required production setup steps
 ```
 
-## Database foundation (Day 6)
+## Pages and features
 
-The initial MySQL schema is in `database/schema.sql`; fictional development records are in `database/sample-data.sql`. Import the schema first, then the sample data, using MySQL Workbench or the MySQL command-line client. The schema includes admin accounts (password hashes only), patients, doctors, appointments, foreign keys, lookup indexes, and a unique doctor/date/time appointment slot. Sample records are invented for demos and should not be used as real patient data. No admin account is included because the application must create credentials using secure password hashing.
+- Public hospital homepage
+- Admin sign-in with an HTTP-only session cookie
+- Database-backed dashboard totals and upcoming appointments
+- Patient add, list, search, edit, and delete
+- Doctor add, list, search, edit, deactivate, and reactivate
+- Appointment booking, search, status filtering, completion, and cancellation
+- Parameterized SQL queries, server-side validation, and appointment slot conflict prevention
 
-These SQL scripts have not yet been run against a MySQL server on this machine: the MySQL client/server was not found in PATH during setup inspection. JDBC and database-backed application behavior are still pending.
+All administrative APIs require a valid session. Data is read from and written to TiDB; browser storage is not used as the database.
 
-## Tools
+## Database
 
-Use a JDK, Git, a code editor, Apache Tomcat, and MySQL. The local setup should be checked before installing anything. Java and Git are currently available; Tomcat and MySQL command-line tools were not found in PATH during the Day 1 check.
+The new production schema is `carepoint_hospital_live`. It contains `admin_users`, `admin_sessions`, `patients`, `doctors`, and `appointments`. See `database/netlify-schema.sql` for the full schema. The first configured admin is added only when the admin table is empty.
 
-## Running the current page
+## Local development
 
-Open `frontend/index.html`, `frontend/login.html`, `frontend/dashboard.html`, `frontend/patients.html`, `frontend/doctors.html`, or `frontend/appointments.html` in a web browser to view the current UI previews. These static pages do not need Tomcat. The login is not connected to authentication; patient and appointment records are fictional and changes are temporary in the page; and the dashboard uses sample data rather than MySQL. Servlet/JSP functionality will need Tomcat and will be configured in a later stage. Department, contact, patient, doctor, and appointment details are demonstration content and should be reviewed before the final presentation.
+Install Node.js 24, then run:
+
+```sh
+npm install
+npm test
+npm run build
+netlify dev
+```
+
+Local function requests need the environment variable names listed in `NETLIFY_SETUP.md`. Never commit passwords or `.env` files. Database testing requires access to a non-production or approved test schema.
+
+## Deployment
+
+Netlify should build this branch with `npm run build`, publish `frontend/`, and use `netlify/functions/`. Required database and administrator variables must be set in Netlify with Functions scope. See `NETLIFY_SETUP.md` before deploying. A successful static deploy alone does not prove the database or management features are working.

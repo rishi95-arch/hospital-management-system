@@ -1,0 +1,22 @@
+{
+  "name": "carepoint-hospital-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CarePoint Hospital Management System using Netlify Functions and TiDB Cloud",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/functions": "^6.2.0",
+    "bcryptjs": "^3.0.2",
+    "mysql2": "^3.14.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.3"
+  }
+}

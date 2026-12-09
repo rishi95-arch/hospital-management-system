@@ -4,105 +4,114 @@ const patientSearch = document.querySelector('#patient-search');
 const patientCount = document.querySelector('#patient-count');
 const patientEmptyState = document.querySelector('#patient-empty-state');
 const patientFeedback = document.querySelector('#patient-feedback');
+let patients = [];
 
-// Fictional records for this page preview only; they are not saved to a server.
-const patients = [
-  { id: 1, name: 'Aarav Mehta', age: 34, gender: 'Male', phone: '98765 43210' },
-  { id: 2, name: 'Sara Khan', age: 28, gender: 'Female', phone: '98123 45670' },
-  { id: 3, name: 'Rohan Verma', age: 52, gender: 'Male', phone: '97654 32109' },
-];
-let nextPatientId = patients.length + 1;
+function showPatientMessage(message, isError = false) {
+  window.CarePoint.showMessage(patientFeedback, message, isError);
+}
+
+function patientPayload(form) {
+  const values = new FormData(form);
+  return {
+    name: String(values.get('name')).trim(),
+    age: Number(values.get('age')),
+    gender: String(values.get('gender')),
+    phone: String(values.get('phone')).trim(),
+  };
+}
 
 function renderPatients(searchText = '') {
   const query = searchText.trim().toLocaleLowerCase();
-  const matchingPatients = patients.filter((patient) =>
-    patient.name.toLocaleLowerCase().includes(query) || patient.phone.toLocaleLowerCase().includes(query),
-  );
-
+  const matches = patients.filter((patient) => `${patient.name} ${patient.phone}`.toLocaleLowerCase().includes(query));
   patientTableBody.replaceChildren();
-  matchingPatients.forEach((patient) => {
+  matches.forEach((patient) => {
     const row = document.createElement('tr');
     const nameCell = document.createElement('td');
-    const initials = patient.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
     const avatar = document.createElement('span');
     avatar.className = 'patient-avatar avatar-mint';
     avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = initials;
+    avatar.textContent = patient.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
     const name = document.createElement('span');
     name.className = 'table-person';
     name.textContent = patient.name;
     nameCell.append(avatar, name);
     row.append(nameCell);
-
     [patient.age, patient.gender, patient.phone].forEach((value) => {
       const cell = document.createElement('td');
-      cell.textContent = String(value);
+      cell.textContent = String(value ?? '—');
       row.append(cell);
     });
-
-    const actionCell = document.createElement('td');
-    const deleteButton = document.createElement('button');
-    deleteButton.className = 'patient-delete';
-    deleteButton.type = 'button';
-    deleteButton.textContent = 'Remove';
-    deleteButton.setAttribute('aria-label', `Remove ${patient.name} from this preview`);
-    deleteButton.addEventListener('click', () => {
-      const patientIndex = patients.findIndex((entry) => entry.id === patient.id);
-      if (patientIndex !== -1) patients.splice(patientIndex, 1);
-      patientFeedback.textContent = `${patient.name} removed from this page preview.`;
-      patientFeedback.classList.remove('is-error');
-      renderPatients(patientSearch.value);
-    });
-    actionCell.append(deleteButton);
-    row.append(actionCell);
+    const actions = document.createElement('td');
+    const edit = document.createElement('button');
+    edit.className = 'patient-delete';
+    edit.type = 'button';
+    edit.textContent = 'Edit';
+    edit.addEventListener('click', () => editPatient(patient));
+    const remove = document.createElement('button');
+    remove.className = 'patient-delete';
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', () => removePatient(patient));
+    actions.append(edit, document.createTextNode(' '), remove);
+    row.append(actions);
     patientTableBody.append(row);
   });
-
   patientCount.textContent = `${patients.length} ${patients.length === 1 ? 'record' : 'records'}`;
-  patientEmptyState.textContent = matchingPatients.length ? 'Sample names and contact details are fictional.' : 'No matching patient records.';
+  patientEmptyState.textContent = matches.length ? '' : 'No matching patient records.';
 }
 
-if (patientForm) {
-  patientForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!patientForm.reportValidity()) return;
+async function loadPatients() {
+  if (!await window.CarePoint.requireAdmin()) return;
+  try {
+    patients = (await window.CarePoint.request('/patients')).patients;
+    renderPatients(patientSearch.value);
+  } catch (error) {
+    showPatientMessage(error.message, true);
+  }
+}
 
-    const formData = new FormData(patientForm);
-    const name = String(formData.get('name')).trim();
-    const phone = String(formData.get('phone')).trim();
-    if (name.length < 2) {
-      patientFeedback.textContent = 'Enter a name with at least two non-space characters.';
-      patientFeedback.classList.add('is-error');
-      document.querySelector('#patient-name').focus();
-      return;
-    }
-    if (phone.replace(/\D/g, '').length < 7) {
-      patientFeedback.textContent = 'Enter a phone number with at least seven digits.';
-      patientFeedback.classList.add('is-error');
-      document.querySelector('#patient-phone').focus();
-      return;
-    }
+async function editPatient(patient) {
+  const name = prompt('Patient full name:', patient.name);
+  if (name === null) return;
+  const age = prompt('Patient age:', patient.age);
+  if (age === null) return;
+  const gender = prompt('Patient gender:', patient.gender);
+  if (gender === null) return;
+  const phone = prompt('Patient phone:', patient.phone);
+  if (phone === null) return;
+  try {
+    await window.CarePoint.send(`/patients/${patient.id}`, 'PUT', { name, age: Number(age), gender, phone });
+    showPatientMessage('Patient record updated.');
+    await loadPatients();
+  } catch (error) {
+    showPatientMessage(error.message, true);
+  }
+}
 
-    const patient = {
-      id: nextPatientId,
-      name,
-      age: Number(formData.get('age')),
-      gender: String(formData.get('gender')),
-      phone,
-    };
+async function removePatient(patient) {
+  if (!confirm(`Remove ${patient.name}? Records linked to appointments cannot be removed.`)) return;
+  try {
+    await window.CarePoint.send(`/patients/${patient.id}`, 'DELETE', {});
+    showPatientMessage('Patient record removed.');
+    await loadPatients();
+  } catch (error) {
+    showPatientMessage(error.message, true);
+  }
+}
 
-    patients.unshift(patient);
-    nextPatientId += 1;
+patientForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!patientForm.reportValidity()) return;
+  try {
+    await window.CarePoint.send('/patients', 'POST', patientPayload(patientForm));
     patientForm.reset();
     patientSearch.value = '';
-    patientFeedback.textContent = `${patient.name} added to this page preview. The record is not saved after you leave.`;
-    patientFeedback.classList.remove('is-error');
-    renderPatients();
-  });
-}
+    showPatientMessage('Patient added and saved.');
+    await loadPatients();
+  } catch (error) {
+    showPatientMessage(error.message, true);
+  }
+});
 
-if (patientSearch) {
-  patientSearch.addEventListener('input', () => renderPatients(patientSearch.value));
-}
-
-renderPatients();
+patientSearch?.addEventListener('input', () => renderPatients(patientSearch.value));
+loadPatients();

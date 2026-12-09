@@ -3,73 +3,12 @@ const patientSelect = document.querySelector('#appointment-patient');
 const doctorSelect = document.querySelector('#appointment-doctor');
 const appointmentDate = document.querySelector('#appointment-date');
 const appointmentSearch = document.querySelector('#appointment-search');
+const appointmentStatusFilter = document.querySelector('#appointment-status-filter');
 const appointmentTableBody = document.querySelector('#appointment-table-body');
 const appointmentCount = document.querySelector('#appointment-count');
 const appointmentEmptyState = document.querySelector('#appointment-empty-state');
 const appointmentFeedback = document.querySelector('#appointment-feedback');
-
-// These fictional options mirror the sample patient and doctor pages.
-const samplePatients = ['Aarav Mehta', 'Sara Khan', 'Rohan Verma'];
-const sampleDoctors = ['Dr. Nisha Rao', 'Dr. Priya Shah', 'Dr. Arjun Iyer', 'Dr. Kabir Das'];
-function dateAfterDays(days) {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return localDateString(date);
-}
-
-const appointments = [
-  { patient: 'Aarav Mehta', doctor: 'Dr. Nisha Rao', date: dateAfterDays(0), time: '10:30', status: 'Scheduled' },
-  { patient: 'Sara Khan', doctor: 'Dr. Priya Shah', date: dateAfterDays(1), time: '11:15', status: 'Scheduled' },
-  { patient: 'Rohan Verma', doctor: 'Dr. Arjun Iyer', date: dateAfterDays(2), time: '14:30', status: 'Scheduled' },
-];
-
-function addOptions(select, choices) {
-  choices.forEach((choice) => {
-    const option = document.createElement('option');
-    option.value = choice;
-    option.textContent = choice;
-    select.append(option);
-  });
-}
-
-function formatDate(dateString) {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-    .format(new Date(year, month - 1, day));
-}
-
-function formatTime(timeString) {
-  const [hour, minute] = timeString.split(':').map(Number);
-  return new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
-    .format(new Date(2026, 0, 1, hour, minute));
-}
-
-function renderAppointments(searchText = '') {
-  const query = searchText.trim().toLocaleLowerCase();
-  const matches = appointments.filter((appointment) =>
-    appointment.patient.toLocaleLowerCase().includes(query) || appointment.doctor.toLocaleLowerCase().includes(query),
-  );
-  appointmentTableBody.replaceChildren();
-
-  matches.forEach((appointment) => {
-    const row = document.createElement('tr');
-    [appointment.patient, appointment.doctor, formatDate(appointment.date), formatTime(appointment.time)].forEach((value) => {
-      const cell = document.createElement('td');
-      cell.textContent = value;
-      row.append(cell);
-    });
-    const statusCell = document.createElement('td');
-    const status = document.createElement('span');
-    status.className = 'schedule-status';
-    status.textContent = appointment.status;
-    statusCell.append(status);
-    row.append(statusCell);
-    appointmentTableBody.append(row);
-  });
-
-  appointmentCount.textContent = `${appointments.length} ${appointments.length === 1 ? 'appointment' : 'appointments'}`;
-  appointmentEmptyState.textContent = matches.length ? 'Appointment entries are fictional demonstration content.' : 'No appointments match your search.';
-}
+let appointments = [];
 
 function localDateString(date) {
   const year = date.getFullYear();
@@ -78,37 +17,114 @@ function localDateString(date) {
   return `${year}-${month}-${day}`;
 }
 
-addOptions(patientSelect, samplePatients);
-addOptions(doctorSelect, sampleDoctors);
-appointmentDate.min = localDateString(new Date());
+function fillSelect(select, records, placeholder) {
+  select.replaceChildren(new Option(placeholder, '', true, true));
+  records.forEach((record) => select.add(new Option(record.name, record.id)));
+}
 
-appointmentForm.addEventListener('submit', (event) => {
+function formatDate(value) {
+  const [year, month, day] = String(value).slice(0, 10).split('-').map(Number);
+  return new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    .format(new Date(year, month - 1, day));
+}
+
+function renderAppointments() {
+  const query = appointmentSearch.value.trim().toLocaleLowerCase();
+  const matches = appointments.filter((item) =>
+    `${item.patientName} ${item.doctorName}`.toLocaleLowerCase().includes(query));
+  appointmentTableBody.replaceChildren();
+  matches.forEach((item) => {
+    const row = document.createElement('tr');
+    [item.patientName, item.doctorName, formatDate(item.date), String(item.time).slice(0, 5)].forEach((value) => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const statusCell = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'schedule-status';
+    badge.textContent = item.status;
+    statusCell.append(badge);
+    row.append(statusCell);
+    const actions = document.createElement('td');
+    if (item.status === 'Scheduled') {
+      const complete = document.createElement('button');
+      complete.className = 'patient-delete';
+      complete.type = 'button';
+      complete.textContent = 'Complete';
+      complete.addEventListener('click', () => updateStatus(item, 'Completed'));
+      const cancel = document.createElement('button');
+      cancel.className = 'patient-delete';
+      cancel.type = 'button';
+      cancel.textContent = 'Cancel';
+      cancel.addEventListener('click', () => updateStatus(item, 'Cancelled'));
+      actions.append(complete, document.createTextNode(' '), cancel);
+    } else {
+      actions.textContent = '—';
+    }
+    row.append(actions);
+    appointmentTableBody.append(row);
+  });
+  appointmentCount.textContent = `${appointments.length} ${appointments.length === 1 ? 'appointment' : 'appointments'}`;
+  appointmentEmptyState.textContent = matches.length ? '' : 'No appointments match your search and filter.';
+}
+
+async function loadAppointments() {
+  if (!await window.CarePoint.requireAdmin()) return;
+  try {
+    const params = new URLSearchParams();
+    if (appointmentSearch.value.trim()) params.set('q', appointmentSearch.value.trim());
+    if (appointmentStatusFilter.value) params.set('status', appointmentStatusFilter.value);
+    const suffix = params.size ? `?${params}` : '';
+    appointments = (await window.CarePoint.request(`/appointments${suffix}`)).appointments;
+    renderAppointments();
+  } catch (error) {
+    window.CarePoint.showMessage(appointmentFeedback, error.message, true);
+  }
+}
+
+async function loadOptions() {
+  const [patientData, doctorData] = await Promise.all([
+    window.CarePoint.request('/patients'),
+    window.CarePoint.request('/doctors?active=true'),
+  ]);
+  fillSelect(patientSelect, patientData.patients, 'Select a patient');
+  fillSelect(doctorSelect, doctorData.doctors, 'Select an active doctor');
+}
+
+async function updateStatus(appointment, status) {
+  if (status === 'Cancelled' && !confirm('Cancel this appointment? The time slot will become available again.')) return;
+  try {
+    await window.CarePoint.send(`/appointments/${appointment.id}`, 'PATCH', { status });
+    window.CarePoint.showMessage(appointmentFeedback, `Appointment ${status.toLowerCase()}.`);
+    await loadAppointments();
+  } catch (error) {
+    window.CarePoint.showMessage(appointmentFeedback, error.message, true);
+  }
+}
+
+appointmentForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!appointmentForm.reportValidity()) return;
-
-  const appointment = {
-    patient: patientSelect.value,
-    doctor: doctorSelect.value,
-    date: appointmentDate.value,
-    time: document.querySelector('#appointment-time').value,
-    status: 'Scheduled',
-  };
-  const timeConflict = appointments.some((existing) =>
-    existing.doctor === appointment.doctor && existing.date === appointment.date && existing.time === appointment.time,
-  );
-  if (timeConflict) {
-    appointmentFeedback.textContent = 'That doctor already has a sample appointment at this time. Choose another slot.';
-    appointmentFeedback.classList.add('is-error');
-    return;
+  try {
+    await window.CarePoint.send('/appointments', 'POST', {
+      patientId: Number(patientSelect.value),
+      doctorId: Number(doctorSelect.value),
+      date: appointmentDate.value,
+      time: document.querySelector('#appointment-time').value,
+    });
+    appointmentForm.reset();
+    appointmentDate.min = localDateString(new Date());
+    window.CarePoint.showMessage(appointmentFeedback, 'Appointment booked and saved.');
+    await loadAppointments();
+  } catch (error) {
+    window.CarePoint.showMessage(appointmentFeedback, error.message, true);
   }
-
-  appointments.unshift(appointment);
-  appointmentForm.reset();
-  appointmentSearch.value = '';
-  appointmentFeedback.textContent = 'Appointment added to this page preview. It is not saved after you leave.';
-  appointmentFeedback.classList.remove('is-error');
-  renderAppointments();
 });
 
-appointmentSearch.addEventListener('input', () => renderAppointments(appointmentSearch.value));
-renderAppointments();
+appointmentSearch?.addEventListener('input', loadAppointments);
+appointmentStatusFilter?.addEventListener('change', loadAppointments);
+appointmentDate.min = localDateString(new Date());
+loadOptions().then(loadAppointments).catch((error) => {
+  window.CarePoint.showMessage(appointmentFeedback, error.message, true);
+});

@@ -1,7 +1,14 @@
 # Java build output
 /build/
 /target/
+backend/target/
+node_modules/
+.netlify/
 *.class
+.env
+.env.*
+!.env.example
+!.env.example.*
 
 # IDE settings
 .idea/

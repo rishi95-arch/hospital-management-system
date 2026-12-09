@@ -39,6 +39,7 @@ a.sidebar-link:hover { background:#f4f8f7; color:var(--teal-dark); }
 .date-label { color:#9baaa8; font-size:.56rem; font-weight:800; letter-spacing:.13em; }
 .dashboard-date strong { color:#536b6c; font-size:.76rem; font-weight:600; }
 .demo-banner { display:flex; align-items:center; gap:10px; margin-bottom:19px; padding:11px 14px; border:1px solid #e8d9b9; border-radius:6px; background:#fffaf0; color:#745f3c; }
+[hidden] { display:none !important; }
 .demo-banner > span { display:grid; width:17px; height:17px; flex:0 0 auto; place-items:center; border-radius:50%; background:#f3e7cb; color:#80623a; font-size:.67rem; font-weight:800; }
 .demo-banner p { margin:0; font-size:.7rem; line-height:1.55; }
 .demo-banner strong { color:#57472e; }

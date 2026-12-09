@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f8f7">
-    <meta name="description" content="Doctor directory interface preview for the CarePoint Hospital student project.">
+    <meta name="description" content="CarePoint Hospital doctor directory and management.">
     <title>Doctors | CarePoint Hospital</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/doctors.css">
+    <script src="js/api.js" defer></script>
     <script src="js/dashboard.js" defer></script>
     <script src="js/doctors.js" defer></script>
   </head>
@@ -28,7 +29,7 @@
           <a class="sidebar-link" href="appointments.html"><span class="sidebar-icon" aria-hidden="true">▦</span> Appointments</a>
         </nav>
         <div class="sidebar-bottom">
-          <div class="sidebar-project-note"><span class="note-dot"></span><p>UI preview<br><strong>Sample data only</strong></p></div>
+          <div class="sidebar-project-note"><span class="note-dot"></span><p>Workspace<br><strong>Live records</strong></p></div>
           <a class="sidebar-home-link" href="index.html">← Public homepage</a>
           <a class="sidebar-logout" href="login.html"><span aria-hidden="true">↪</span> Back to login</a>
         </div>
@@ -39,18 +40,29 @@
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="dashboard-sidebar" aria-label="Open dashboard navigation"><span></span><span></span><span></span></button>
           <div class="topbar-context"><span class="topbar-dot"></span><span>Admin workspace</span></div>
           <a class="topbar-public-link" href="index.html">View public site <span aria-hidden="true">↗</span></a>
-          <div class="admin-avatar" aria-label="Demo administrator">A</div>
+          <div class="admin-avatar" id="admin-avatar" aria-label="Administrator">A</div>
         </header>
         <main class="dashboard-main doctors-main" id="doctors-main">
           <div class="dashboard-heading-row">
             <div>
               <p class="eyebrow"><span></span> CARE TEAM</p>
               <h1>Doctors</h1>
-              <p class="dashboard-welcome">Browse the hospital team in this directory preview.</p>
+              <p class="dashboard-welcome">Manage the hospital care team.</p>
             </div>
             <div class="dashboard-date"><span class="date-label">TODAY</span><strong id="dashboard-date">Date preview</strong></div>
           </div>
-          <div class="demo-banner" role="note"><span aria-hidden="true">i</span><p><strong>Sample directory:</strong> names, departments, and contact details below are fictional examples, not hospital records.</p></div>
+          <div class="demo-banner" id="doctor-page-message" role="status" aria-live="polite" hidden></div>
+          <section class="doctor-form-panel" aria-labelledby="add-doctor-title">
+            <div class="doctor-form-heading"><div><p class="eyebrow"><span></span> NEW RECORD</p><h2 id="add-doctor-title">Add a doctor</h2></div></div>
+            <form id="doctor-form" class="patient-form doctor-form">
+              <label class="patient-field" for="doctor-name">Full name <span aria-hidden="true">*</span><input id="doctor-name" name="name" type="text" maxlength="120" required></label>
+              <label class="patient-field" for="doctor-department">Department <span aria-hidden="true">*</span><input id="doctor-department" name="department" type="text" maxlength="100" required></label>
+              <label class="patient-field" for="doctor-experience">Experience (years)<input id="doctor-experience" name="experience" type="number" min="0" max="80"></label>
+              <label class="patient-field" for="doctor-phone">Phone<input id="doctor-phone" name="phone" type="tel" maxlength="25"></label>
+              <button class="patient-submit" type="submit">Add doctor</button>
+            </form>
+            <p id="doctor-feedback" class="patient-feedback" role="status" aria-live="polite"></p>
+          </section>
           <section class="doctor-list-panel" aria-labelledby="doctor-list-title">
             <div class="doctor-list-heading">
               <div><p class="eyebrow"><span></span> DIRECTORY</p><h2 id="doctor-list-title">Our doctors <span class="doctor-count" id="doctor-count">0 doctors</span></h2></div>
@@ -60,13 +72,13 @@
             </div>
             <div class="table-scroll">
               <table class="appointment-table doctor-table">
-                <thead><tr><th scope="col">DOCTOR</th><th scope="col">DEPARTMENT</th><th scope="col">EXPERIENCE</th><th scope="col">PHONE</th><th scope="col">AVAILABILITY</th></tr></thead>
+                <thead><tr><th scope="col">DOCTOR</th><th scope="col">DEPARTMENT</th><th scope="col">EXPERIENCE</th><th scope="col">PHONE</th><th scope="col">STATUS</th><th scope="col">ACTIONS</th></tr></thead>
                 <tbody id="doctor-table-body"></tbody>
               </table>
             </div>
             <p class="table-footnote" id="doctor-empty-state">Doctor details are demonstration content only.</p>
           </section>
-          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Directory preview only — not connected to a database.</span></footer>
+          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Changes are saved in the connected database.</span></footer>
         </main>
       </div>
     </div>

@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f8f7">
-    <meta name="description" content="Patient management interface preview for the CarePoint Hospital student project.">
+    <meta name="description" content="CarePoint Hospital patient records.">
     <title>Patients | CarePoint Hospital</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/patients.css">
+    <script src="js/api.js" defer></script>
     <script src="js/dashboard.js" defer></script>
     <script src="js/patients.js" defer></script>
   </head>
@@ -28,7 +29,7 @@
           <a class="sidebar-link" href="appointments.html"><span class="sidebar-icon" aria-hidden="true">▦</span> Appointments</a>
         </nav>
         <div class="sidebar-bottom">
-          <div class="sidebar-project-note"><span class="note-dot"></span><p>UI preview<br><strong>Session-only sample data</strong></p></div>
+          <div class="sidebar-project-note"><span class="note-dot"></span><p>Workspace<br><strong>Live records</strong></p></div>
           <a class="sidebar-home-link" href="index.html">← Public homepage</a>
           <a class="sidebar-logout" href="login.html"><span aria-hidden="true">↪</span> Back to login</a>
         </div>
@@ -39,23 +40,23 @@
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="dashboard-sidebar" aria-label="Open dashboard navigation"><span></span><span></span><span></span></button>
           <div class="topbar-context"><span class="topbar-dot"></span><span>Admin workspace</span></div>
           <a class="topbar-public-link" href="index.html">View public site <span aria-hidden="true">↗</span></a>
-          <div class="admin-avatar" aria-label="Demo administrator">A</div>
+          <div class="admin-avatar" id="admin-avatar" aria-label="Administrator">A</div>
         </header>
         <main class="dashboard-main patients-main" id="patients-main">
           <div class="dashboard-heading-row">
             <div>
               <p class="eyebrow"><span></span> PATIENT RECORDS</p>
               <h1>Patients</h1>
-              <p class="dashboard-welcome">Add and find patient details in this interface preview.</p>
+              <p class="dashboard-welcome">Add, update and find patient records.</p>
             </div>
             <div class="dashboard-date"><span class="date-label">TODAY</span><strong id="dashboard-date">Date preview</strong></div>
           </div>
-          <div class="demo-banner" role="note"><span aria-hidden="true">i</span><p><strong>Frontend demo:</strong> records are fictional and stay in this page only. They are not saved to MySQL or a server.</p></div>
+          <div class="demo-banner" id="patient-page-message" role="status" aria-live="polite" hidden></div>
 
           <section class="patient-form-panel" aria-labelledby="add-patient-title">
             <div class="patient-panel-heading">
               <div><p class="eyebrow"><span></span> NEW RECORD</p><h2 id="add-patient-title">Add a patient</h2></div>
-              <span class="sample-pill">UI PREVIEW</span>
+              <span class="sample-pill">PATIENT RECORD</span>
             </div>
             <form id="patient-form" class="patient-form">
               <label class="patient-field patient-field-name" for="patient-name">Full name <span aria-hidden="true">*</span>
@@ -93,7 +94,7 @@
             </div>
             <p class="table-footnote" id="patient-empty-state">No matching patient records.</p>
           </section>
-          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Demo only — no authentication or database connection.</span></footer>
+          <footer class="dashboard-footer"><span>CarePoint Hospital · BCA student project</span><span>Changes are saved in the connected database.</span></footer>
         </main>
       </div>
     </div>

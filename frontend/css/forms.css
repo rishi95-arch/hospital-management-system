@@ -43,6 +43,8 @@
 .login-submit span { font-size:1.1rem; }
 .form-status { min-height:44px; margin:-5px 0 0; padding:10px 12px; border:1px solid #e5efec; border-radius:6px; background:#f7faf9; color:#728583; font-size:.69rem; line-height:1.5; }
 .form-status.status-notice { border-color:#e8d4b1; background:#fffbf3; color:#785e37; }
+.form-status.is-error { border-color:#e8c8c4; background:#fff6f5; color:#a85249; }
+.form-status:empty { display:none; }
 .auth-safe-note { display:flex; align-items:flex-start; gap:9px; margin-top:21px; padding-top:17px; border-top:1px solid #edf2f0; }
 .auth-safe-note > span { display:grid; width:17px; height:17px; flex:0 0 auto; place-items:center; border-radius:50%; background:#e7f0ed; color:#507977; font-size:.65rem; font-weight:700; }
 .auth-safe-note p { margin:0; color:#879593; font-size:.67rem; line-height:1.5; }

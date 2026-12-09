@@ -1,4 +1,9 @@
 .doctors-main { max-width:1160px; }
+.doctor-form-panel { margin-bottom:18px; overflow:hidden; border:1px solid #e1ebe8; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(29,67,65,.025); }
+.doctor-form-heading { padding:14px 19px 8px; }
+.doctor-form-heading .eyebrow { margin:0 0 3px; font-size:.56rem; }
+.doctor-form-heading h2 { margin:0; font-size:1.05rem; letter-spacing:-.04em; }
+.doctor-form { grid-template-columns:1.2fr 1fr .8fr 1fr auto; }
 .doctor-list-panel { overflow:hidden; border:1px solid #e1ebe8; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(29,67,65,.025); }
 .doctor-list-heading { display:flex; min-height:78px; align-items:end; justify-content:space-between; gap:18px; padding:14px 19px; }
 .doctor-list-heading .eyebrow { margin:0 0 3px; font-size:.56rem; }

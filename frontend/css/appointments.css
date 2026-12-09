@@ -7,8 +7,8 @@
 .appointment-form { display:grid; grid-template-columns:1.2fr 1.2fr .85fr .8fr auto; align-items:end; gap:12px; padding:0 19px 15px; }
 .appointment-field { display:grid; gap:6px; color:#687f7e; font-size:.66rem; font-weight:700; }
 .appointment-field > span { color:#bc7164; }
-.appointment-field input, .appointment-field select, .appointment-search-label input { width:100%; min-height:39px; padding:0 10px; border:1px solid #dce7e3; border-radius:5px; outline:none; background:white; color:#355b5b; font:500 .72rem var(--font-body); }
-.appointment-field input:focus, .appointment-field select:focus, .appointment-search-label input:focus { border-color:#75a99c; box-shadow:0 0 0 3px rgba(92,157,142,.12); }
+.appointment-field input, .appointment-field select, .appointment-search-label input, .appointment-search-label select { width:100%; min-height:39px; padding:0 10px; border:1px solid #dce7e3; border-radius:5px; outline:none; background:white; color:#355b5b; font:500 .72rem var(--font-body); }
+.appointment-field input:focus, .appointment-field select:focus, .appointment-search-label input:focus, .appointment-search-label select:focus { border-color:#75a99c; box-shadow:0 0 0 3px rgba(92,157,142,.12); }
 .appointment-submit { display:flex; min-height:39px; align-items:center; justify-content:center; gap:6px; padding:0 13px; border:0; border-radius:5px; background:var(--teal-dark); color:#fff; cursor:pointer; font:700 .68rem var(--font-body); white-space:nowrap; }
 .appointment-submit:hover { background:var(--teal); }
 .appointment-submit span { font-size:1rem; }
@@ -18,7 +18,7 @@
 .appointment-list-heading { align-items:end; }
 .appointment-count { margin-left:6px; color:#91a09e; font-family:var(--font-body); font-size:.61rem; font-weight:500; letter-spacing:0; }
 .appointment-search-label { display:grid; width:min(270px,45%); gap:5px; color:#829291; font-size:.59rem; font-weight:700; }
-.appointment-search-label input { min-height:35px; }
+.appointment-search-label input, .appointment-search-label select { min-height:35px; }
 .schedule-table { min-width:690px; }
 .schedule-table td { height:57px; }
 .schedule-status { display:inline-flex; align-items:center; gap:5px; padding:4px 7px; border-radius:20px; background:#edf4fd; color:#507aa8; font-size:.59rem; font-weight:700; }

@@ -67,3 +67,14 @@ Roadmap items may be adjusted to match actual progress and course requirements. 
 - Added `database/sample-data.sql` with fictional patient, doctor, and appointment records. No admin password is seeded; the later application must create hashed credentials.
 - Updated this progress file and README to document the scripts and their current verification status.
 - Static structure checks and `git diff --check` passed. The SQL was not executed against MySQL because the MySQL client/server is not available in the environment, so server compatibility and actual inserts still need verification.
+
+## Netlify rebuild progress (new branch)
+
+- Started branch `codex/carepoint-netlify-rebuild` from `main` to keep the GitHub Pages branch untouched.
+- Connected the existing CarePoint pages to same-site API routes; removed page-only sample records from the admin modules.
+- Added TypeScript Netlify API function routes for health, login/session/logout, dashboard, patients, doctors, and appointments.
+- Added parameterized database operations, HTTPS session cookies, origin checks for writes, password hashing, idempotent table creation, and initial-admin bootstrap.
+- Added a separate `carepoint_hospital_live` schema script, Node 24/Netlify settings, and setup instructions.
+- Local checks completed: TypeScript build, Netlify offline build/function bundling, five unit tests, JavaScript syntax checks, HTML reference checks, and production dependency audit (zero reported vulnerabilities).
+- **Still blocked:** Netlify account can list existing sites, but there is no CarePoint site among them and creating one returned HTTP 401 Unauthorized. The Netlify site cannot yet be linked to this GitHub branch or deployed.
+- **Not verified:** TiDB credentials/schema, live database connection, admin login, database CRUD, browser tests, and public Netlify URL. No live deployment has been made from this branch.
