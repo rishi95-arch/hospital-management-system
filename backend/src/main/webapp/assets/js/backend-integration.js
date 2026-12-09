@@ -15,6 +15,8 @@
     if (response.status === 204) return null;
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
+      // A signed-out session is a normal result; other errors must not look like a logout.
+      if (response.status === 401 && path === '/auth/session') return body;
       if (response.status === 401 && !path.startsWith('/auth/')) location.assign(`${contextPath()}/frontend/login.html`);
       throw new Error(body.error || 'The request could not be completed.');
     }
@@ -66,7 +68,12 @@
   async function guardAndRun() {
     let session;
     try { session = await api('/auth/session'); }
-    catch (error) { session = { authenticated: false }; }
+    catch (error) {
+      if (loginPage) wireLogin();
+      const status = document.querySelector('#login-status') || document.querySelector('#patient-feedback') || document.querySelector('#appointment-feedback') || document.querySelector('.demo-banner');
+      message(status, 'Could not verify your sign-in right now. Please refresh and try again. ' + error.message, true);
+      return;
+    }
     if (loginPage) {
       if (session.authenticated) location.replace(`${contextPath()}/frontend/dashboard.html`);
       wireLogin(); return;
